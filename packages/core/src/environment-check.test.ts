@@ -7,6 +7,7 @@ import { codebuddy } from './agents/codebuddy/codebuddy-adapter'
 import { codebuddyAuthDir } from './agents/codebuddy/codebuddy-account'
 import { zcode } from './agents/zcode/zcode-adapter'
 import { doubaoSupported } from './agents/doubao/doubao-adapter'
+import { raccoon } from './agents/raccoon/raccoon-adapter'
 import { AgentAccountStore } from './agent-accounts'
 import type { CredentialRecord } from './credential-store'
 import { writeTestNodeCommand } from './test-node-command'
@@ -38,6 +39,8 @@ describe('environment check', () => {
     vi.stubEnv('KIRO_CLI_BIN', '')
     // ZCode's adapter also scans /Applications, outside the supplied applicationDirs.
     vi.spyOn(zcode, 'detect').mockResolvedValue({ status: 'missing', version: null, path: null, signedIn: null })
+    // Raccoon's desktop app is looked for in /Applications and the Windows registry, outside the supplied folders.
+    vi.spyOn(raccoon, 'detect').mockResolvedValue({ status: 'missing', version: null, path: null, signedIn: null })
   })
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) })
   // These agents offer installation even when no companion app is present.
@@ -237,7 +240,8 @@ describe('environment check', () => {
         { tool: 'qoder', status: 'missing', version: null, path: null, signedIn: null },
         { tool: 'qodercn', status: 'missing', version: null, path: null, signedIn: null },
         { tool: 'kiro', status: 'missing', version: null, path: null, signedIn: null },
-        { tool: 'doubao', status: 'missing', version: null, path: null, signedIn: null }
+        { tool: 'doubao', status: 'missing', version: null, path: null, signedIn: null },
+        { tool: 'raccoon', status: 'missing', version: null, path: null, signedIn: null }
       ],
       detectedAgents: [{ id: 'claude', name: 'Claude Code', locations: [{ source: 'cli', path: path.join(bin, 'claude') }] }],
       // Antumi downloads Antigravity's server itself, so offers it with no application found.
