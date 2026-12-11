@@ -6,6 +6,7 @@ import { EnvironmentService, findOnPath, parseVersion } from './environment-chec
 import { codebuddy } from './agents/codebuddy/codebuddy-adapter'
 import { codebuddyAuthDir } from './agents/codebuddy/codebuddy-account'
 import { zcode } from './agents/zcode/zcode-adapter'
+import { doubaoSupported } from './agents/doubao/doubao-adapter'
 import { AgentAccountStore } from './agent-accounts'
 import type { CredentialRecord } from './credential-store'
 import { writeTestNodeCommand } from './test-node-command'
@@ -40,7 +41,7 @@ describe('environment check', () => {
   })
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) })
   // These agents offer installation even when no companion app is present.
-  const others = (installations: readonly { agent: string }[] = []) => installations.filter((each) => each.agent !== 'antigravity' && each.agent !== 'kimi' && each.agent !== 'gemini' && each.agent !== 'codebuddy' && each.agent !== 'codearts' && each.agent !== 'trae' && each.agent !== 'omp' && each.agent !== 'workbuddy' && each.agent !== 'mcode' && each.agent !== 'qoder' && each.agent !== 'qodercn' && each.agent !== 'kiro')
+  const others = (installations: readonly { agent: string }[] = []) => installations.filter((each) => each.agent !== 'antigravity' && each.agent !== 'kimi' && each.agent !== 'gemini' && each.agent !== 'codebuddy' && each.agent !== 'codearts' && each.agent !== 'trae' && each.agent !== 'omp' && each.agent !== 'workbuddy' && each.agent !== 'mcode' && each.agent !== 'qoder' && each.agent !== 'qodercn' && each.agent !== 'kiro' && each.agent !== 'doubao')
 
   it('reads the first dotted triple as the version', () => {
     expect(parseVersion('git version 2.39.3 (Apple Git-145)')).toBe('2.39.3')
@@ -235,11 +236,12 @@ describe('environment check', () => {
         { tool: 'mcode', status: 'missing', version: null, path: null, signedIn: null },
         { tool: 'qoder', status: 'missing', version: null, path: null, signedIn: null },
         { tool: 'qodercn', status: 'missing', version: null, path: null, signedIn: null },
-        { tool: 'kiro', status: 'missing', version: null, path: null, signedIn: null }
+        { tool: 'kiro', status: 'missing', version: null, path: null, signedIn: null },
+        { tool: 'doubao', status: 'missing', version: null, path: null, signedIn: null }
       ],
       detectedAgents: [{ id: 'claude', name: 'Claude Code', locations: [{ source: 'cli', path: path.join(bin, 'claude') }] }],
       // Antumi downloads Antigravity's server itself, so offers it with no application found.
-      cliInstallations: [expect.objectContaining({ agent: 'antigravity' }), expect.objectContaining({ agent: 'kimi' }), expect.objectContaining({ agent: 'gemini' }), expect.objectContaining({ agent: 'codebuddy' }), expect.objectContaining({ agent: 'codearts' }), expect.objectContaining({ agent: 'trae' }), expect.objectContaining({ agent: 'omp' }), expect.objectContaining({ agent: 'workbuddy' }), expect.objectContaining({ agent: 'mcode' }), expect.objectContaining({ agent: 'qoder' }), expect.objectContaining({ agent: 'qodercn' }), expect.objectContaining({ agent: 'kiro' })],
+      cliInstallations: [expect.objectContaining({ agent: 'antigravity' }), expect.objectContaining({ agent: 'kimi' }), expect.objectContaining({ agent: 'gemini' }), expect.objectContaining({ agent: 'codebuddy' }), expect.objectContaining({ agent: 'codearts' }), expect.objectContaining({ agent: 'trae' }), expect.objectContaining({ agent: 'omp' }), expect.objectContaining({ agent: 'workbuddy' }), expect.objectContaining({ agent: 'mcode' }), expect.objectContaining({ agent: 'qoder' }), expect.objectContaining({ agent: 'qodercn' }), expect.objectContaining({ agent: 'kiro' }), ...(doubaoSupported(process.platform) ? [expect.objectContaining({ agent: 'doubao' })] : [])],
       searchPath: [bin],
       checkedAt: 1000
     })
